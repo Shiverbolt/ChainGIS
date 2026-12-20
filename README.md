@@ -10,11 +10,11 @@ A small Express web app where users register, log in and upload geospatial files
 
 ## Run it locally
 
-Requires Node.js 18+ and a local [IPFS (Kubo)](https://docs.ipfs.tech/install/) node.
+Requires Node.js 20+ and a local [IPFS (Kubo)](https://docs.ipfs.tech/install/) node.
 
 ```bash
 ipfs daemon            # API on :5001, gateway on :8080
-cp .env.example .env   # set SESSION_SECRET
+cp .env.example .env   # set SESSION_SECRET (and IPFS_API_URL if your node isn't local)
 npm install
 npm start              # http://localhost:3000
 ```
@@ -25,7 +25,7 @@ npm start              # http://localhost:3000
 | --- | --- |
 | `bcend.js` | Express server: auth, upload to IPFS, per-user file records |
 | `views/`, `public/` | EJS pages and styles |
-| `fyp/` | Earlier prototype and tests |
+| `fyp/` | Earlier prototype, kept for reference (not maintained or runnable) |
 | `Documentation/` | Report, presentation and IPFS notes |
 
 User accounts are stored in a local `users.txt` with bcrypt-hashed passwords. That's fine for a demo; a real deployment would use a database.

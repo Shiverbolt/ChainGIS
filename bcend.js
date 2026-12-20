@@ -1,4 +1,3 @@
-const ipfsClient = require('ipfs-http-client');
 const bodyParser = require('body-parser');
 const fileUpload = require('express-fileupload');
 const fs = require('fs');
@@ -11,12 +10,14 @@ var path = require('path');
 
 dotenv.config();
 
-function getipfsClient() {
-  const ipfs = ipfsClient.create({
-    host: 'localhost',
-    port: '5001',
-    protocol: 'http',
-  });
+// kubo-rpc-client (successor to the deprecated ipfs-http-client) is ESM-only,
+// so load it with a dynamic import from this CommonJS file
+let ipfs;
+async function getipfsClient() {
+  if (!ipfs) {
+    const { create } = await import('kubo-rpc-client');
+    ipfs = create({ url: process.env.IPFS_API_URL || 'http://localhost:5001/api/v0' });
+  }
   return ipfs;
 }
 
@@ -250,7 +251,7 @@ app.post('/uploaded', async (req, res) => {
 });
 
 const addFile = async (fileName, filePath) => {
-  const ipfs = getipfsClient(); 
+  const ipfs = await getipfsClient();
   const file = fs.readFileSync(filePath);
   const fileAdded = await ipfs.add({path: fileName, content: file}); 
   const fileHash = fileAdded.cid.toString(); 
